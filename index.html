@@ -216,8 +216,9 @@
     const selected=new Set(voteNames());
     c.roster=sortRoster(c.roster);
     $('people').innerHTML=c.roster.length ? peopleHtml(c.roster,selected) : '<div class="empty" style="grid-column:1/-1">请先手动输入或上传 TXT 人员名单</div>';
-    const alphabetical=sortRoster([...c.roster].filter(n=>(Number(c.counts[n])||0)>0));
-    $('results').innerHTML=alphabetical.length ? alphabetical.map(n=>`<div class="result-line"><span>${escapeHtml(n)}</span><b>${c.counts[n]||0} 票</b></div>`).join('') : '<div class="empty" style="grid-column:1/-1">暂无已得票人员</div>';
+    const sorted=sortRoster([...c.roster]), half=Math.ceil(sorted.length/2), alphabetical=[];
+    for(let i=0;i<half;i++){alphabetical.push(sorted[i]);if(i+half<sorted.length)alphabetical.push(sorted[i+half]);}
+    $('results').innerHTML=alphabetical.length ? alphabetical.map(n=>`<div class="result-line"><span>${escapeHtml(n)}</span><b>${c.counts[n]||0} 票</b></div>`).join('') : '<div class="empty" style="grid-column:1/-1">暂无人员名单</div>';
     refreshSummaryEditor(c); renderRankings(c);
     $('selectedCount').textContent=voteNames().length; $('ballotCount').textContent=c.ballots||0; $('peopleCount').textContent=c.roster.length;
     searchNow(); save();
