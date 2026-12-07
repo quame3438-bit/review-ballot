@@ -180,7 +180,7 @@
     c.summaryActiveName=active; $('summaryPerson').value=active; $('summaryNumbers').value=active?(c.summaryEntries[active]||''):''; refreshSummaryTotals(c);
   }
   function renderRankings(c){
-    const ranked=Object.keys(c.summaryEntries).filter(n=>n.trim()).sort((x,y)=>summaryVote(c,y)-summaryVote(c,x)||pinyinCollator.compare(x,y));
+    const ranked=Object.keys(c.summaryEntries).filter(n=>n.trim()).sort((x,y)=>summaryVote(c,y)-summaryVote(c,x)||numberCollator.compare(x,y));
     $('rankings').innerHTML=ranked.length ? ranked.map((n,i)=>`<div class="rank-line"><b class="rank-no">${i+1}</b><span>${escapeHtml(n)}</span><b>${neatNumber(summaryVote(c,n))} 票</b></div>`).join('') : '<div class="empty" style="grid-column:1/-1">请先录入人员的汇总票数</div>';
   }
   function namesFrom(text){ return [...new Set(text.split(/[\n,，、;；\t]+/).map(x=>x.trim()).filter(Boolean))]; }
@@ -194,7 +194,8 @@
     for(let i=0;i<initialBounds.length;i++) if(pinyinCollator.compare(ch,initialBounds[i])>=0&&(i===initialBounds.length-1||pinyinCollator.compare(ch,initialBounds[i+1])<0)) return initialLetters[i];
     return '#';
   }
-  function sortRoster(list){ return list.sort((a,b)=>nameInitial(a).localeCompare(nameInitial(b),'en')||pinyinCollator.compare(a,b)); }
+  const numberCollator=new Intl.Collator('zh-CN',{numeric:true});
+  function sortRoster(list){ return list.sort((a,b)=>numberCollator.compare(a,b)); }
   function reorderCategories(account,names){ const ordered={}; names.forEach(n=>ordered[n]=account.categories[n]); account.categories=ordered; }
   function moveCategory(direction){
     const a=accountData(), names=Object.keys(a.categories), from=names.indexOf(a.activeCategory), to=from+direction;
@@ -203,7 +204,7 @@
     [names[from],names[to]]=[names[to],names[from]]; reorderCategories(a,names); render(); toast(direction<0?'已上移':'已下移');
   }
   function peopleHtml(roster,selected){
-    let last=''; return sortRoster([...roster]).map(n=>{const letter=nameInitial(n),head=letter!==last?`<div class="letter-group"><span class="letter-mark">${letter}</span></div>`:'';last=letter;return head+`<button class="person ${n.length>=4?'long':''} ${selected.has(n)?'selected':''}" data-name="${escapeAttr(n)}">${escapeHtml(n)}</button>`}).join('');
+    return sortRoster([...roster]).map(n=>`<button class="person ${n.length>=4?'long':''} ${selected.has(n)?'selected':''}" data-name="${escapeAttr(n)}">${escapeHtml(n)}</button>`).join('');
   }
   function toast(t, bad=false){ clearTimeout(timer); $('message').textContent=t; $('message').style.color=bad?'var(--danger)':'var(--ok)'; timer=setTimeout(()=>$('message').textContent='',2600); }
   function render(){
@@ -213,7 +214,7 @@
     const selected=new Set(voteNames());
     c.roster=sortRoster(c.roster);
     $('people').innerHTML=c.roster.length ? peopleHtml(c.roster,selected) : '<div class="empty" style="grid-column:1/-1">请先手动输入或上传 TXT 人员名单</div>';
-    const alphabetical=sortRoster([...c.roster].filter(n=>(Number(c.counts[n])||0)>0));
+    const alphabetical=sortRoster([...c.roster].filter(n=>(Number(c.counts[n])||0)>0)).sort((a,b)=>(Number(c.counts[b])||0)-(Number(c.counts[a])||0));
     $('results').innerHTML=alphabetical.length ? alphabetical.map(n=>`<div class="result-line"><span>${escapeHtml(n)}</span><b>${c.counts[n]||0} 票</b></div>`).join('') : '<div class="empty" style="grid-column:1/-1">暂无已得票人员</div>';
     refreshSummaryEditor(c); renderRankings(c);
     $('selectedCount').textContent=voteNames().length; $('ballotCount').textContent=c.ballots||0; $('peopleCount').textContent=c.roster.length;
