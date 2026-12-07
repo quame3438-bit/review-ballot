@@ -204,7 +204,9 @@
     [names[from],names[to]]=[names[to],names[from]]; reorderCategories(a,names); render(); toast(direction<0?'已上移':'已下移');
   }
   function peopleHtml(roster,selected){
-    return sortRoster([...roster]).map(n=>`<button class="person ${n.length>=4?'long':''} ${selected.has(n)?'selected':''}" data-name="${escapeAttr(n)}">${escapeHtml(n)}</button>`).join('');
+    const sorted=sortRoster([...roster]), half=Math.ceil(sorted.length/2);
+    const ordered=[]; for(let i=0;i<half;i++){ordered.push(sorted[i]);if(i+half<sorted.length)ordered.push(sorted[i+half]);}
+    return ordered.map(n=>`<button class="person ${n.length>=4?'long':''} ${selected.has(n)?'selected':''}" data-name="${escapeAttr(n)}">${escapeHtml(n)}</button>`).join('');
   }
   function toast(t, bad=false){ clearTimeout(timer); $('message').textContent=t; $('message').style.color=bad?'var(--danger)':'var(--ok)'; timer=setTimeout(()=>$('message').textContent='',2600); }
   function render(){
